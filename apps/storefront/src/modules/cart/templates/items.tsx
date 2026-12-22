@@ -50,20 +50,23 @@ const ItemsTemplate = ({ cart }: ItemsTemplateProps) => {
 
         <Table.Body>
           {items
-            ? [...items]
-                .sort((a, b) =>
-                  (a.created_at ?? "") > (b.created_at ?? "") ? -1 : 1
-                )
-                .map((item) => (
-                  <Item
-                    key={item.id}
-                    item={item}
-                    currencyCode={cart?.currency_code}
-                  />
-                ))
+            ? items
+              .filter(
+                (item): item is HttpTypes.StoreCartLineItem => Boolean(item)
+              )
+              .sort((a, b) =>
+                (a.created_at ?? "") > (b.created_at ?? "") ? -1 : 1
+              )
+              .map((item) => (
+                <Item
+                  key={item.id}
+                  item={item}
+                  currencyCode={cart?.currency_code ?? ""}
+                />
+              ))
             : repeat(5).map((i) => (
-                <SkeletonLineItem key={i} />
-              ))}
+              <SkeletonLineItem key={i} />
+            ))}
         </Table.Body>
       </Table>
     </section>
