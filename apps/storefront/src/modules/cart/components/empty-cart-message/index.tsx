@@ -1,24 +1,33 @@
-import { Heading, Text } from "@modules/common/components/ui"
 
 import InteractiveLink from "@modules/common/components/interactive-link"
 
 const EmptyCartMessage = () => {
   return (
-    <div className="py-48 px-2 flex flex-col justify-center items-start" data-testid="empty-cart-message">
-      <Heading
-        level="h1"
-        className="flex flex-row text-3xl-regular gap-x-2 items-baseline"
-      >
-        Cart
-      </Heading>
-      <Text className="text-base-regular mt-4 mb-6 max-w-[32rem]">
-        You don&apos;t have anything in your cart. Let&apos;s change that, use
-        the link below to start browsing our products.
-      </Text>
-      <div>
-        <InteractiveLink href="/store">Explore products</InteractiveLink>
+    <section
+      className="flex min-h-[480px] flex-col items-center justify-center px-4 py-24 text-center"
+      data-testid="empty-cart-message"
+    >
+      <span className="mb-5 text-[10px] font-semibold uppercase tracking-[0.25em] text-[#8b663e]">
+        Abdo Supermarket
+      </span>
+
+      <h1 className="text-3xl font-semibold tracking-tight text-[#292722] sm:text-4xl">
+        Your bag is waiting.
+      </h1>
+
+      <p className="mt-5 max-w-md text-sm leading-7 text-[#77736b]">
+        It looks like you haven&apos;t discovered your next favorite item yet.
+        Explore our collection and find something exceptional.
+      </p>
+
+      <div className="mt-9">
+        <InteractiveLink href="/store">
+          Explore the collection
+        </InteractiveLink>
       </div>
-    </div>
+
+      <div className="mt-16 h-px w-20 bg-[#c6a477]" />
+    </section>
   )
 }
 
