@@ -1,4 +1,6 @@
+
 "use client"
+
 import { RadioGroup } from "@headlessui/react"
 import { getPaymentInfo, isStripeLike } from "@lib/constants"
 import { initiatePaymentSession } from "@lib/data/cart"
@@ -11,7 +13,6 @@ import Divider from "@modules/common/components/divider"
 import {
   Button,
   Container,
-  Heading,
   Text,
   clx,
 } from "@modules/common/components/ui"
@@ -46,6 +47,7 @@ const Payment = ({
   const setPaymentMethod = async (method: string) => {
     setError(null)
     setSelectedPaymentMethod(method)
+
     if (isStripeLike(method)) {
       await initiatePaymentSession(cart, {
         provider_id: method,
@@ -54,17 +56,22 @@ const Payment = ({
   }
 
   const paidByGiftcard = !!(
-    (cart as unknown as Record<string, unknown>)?.gift_cards && ((cart as unknown as Record<string, unknown>)?.gift_cards as unknown[])?.length > 0 && cart?.total === 0
+    (cart as unknown as Record<string, unknown>)?.gift_cards &&
+    (
+      (cart as unknown as Record<string, unknown>)
+        ?.gift_cards as unknown[]
+    )?.length > 0 &&
+    cart?.total === 0
   )
 
   const paymentReady =
-    (activeSession && (cart?.shipping_methods?.length ?? 0) !== 0) || paidByGiftcard
+    (activeSession && (cart?.shipping_methods?.length ?? 0) !== 0) ||
+    paidByGiftcard
 
   const createQueryString = useCallback(
     (name: string, value: string) => {
       const params = new URLSearchParams(searchParams)
       params.set(name, value)
-
       return params.toString()
     },
     [searchParams]
@@ -78,6 +85,7 @@ const Payment = ({
 
   const handleSubmit = async () => {
     setIsLoading(true)
+
     try {
       const shouldInputPaymentDetails =
         isStripeLike(selectedPaymentMethod) && !activeSession
@@ -111,43 +119,65 @@ const Payment = ({
   }, [isOpen])
 
   return (
-    <div className="bg-white">
-      <div className="flex flex-row items-center justify-between mb-6">
-        <Heading
-          level="h2"
-          className={clx(
-            "flex flex-row text-3xl-regular gap-x-2 items-baseline",
-            {
-              "opacity-50 pointer-events-none select-none":
-                !isOpen && !paymentReady,
-            }
-          )}
-        >
-          Payment
-          {!isOpen && paymentReady && <CheckCircleSolid />}
-        </Heading>
-        {!isOpen && paymentReady && (
-          <Text>
-            <button
-              onClick={handleEdit}
-              className="text-ui-fg-interactive hover:text-ui-fg-interactive-hover"
-              data-testid="edit-payment-button"
+    <section className="border-t border-[#e9e3d9] pt-7">
+      <div className="mb-6 flex items-center justify-between gap-4">
+        <div className="flex items-center gap-4">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center border border-[#e9e3d9] bg-[#f7f5f0] text-xs font-semibold text-[#8b663e]">
+            03
+          </span>
+
+          <div>
+            <span className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.2em] text-[#8b663e]">
+              Secure checkout
+            </span>
+
+            <h2
+              className={clx(
+                "text-xl font-semibold tracking-tight text-[#292722]",
+                {
+                  "pointer-events-none select-none opacity-50":
+                    !isOpen && !paymentReady,
+                }
+              )}
             >
-              Edit
-            </button>
-          </Text>
+              Payment
+            </h2>
+          </div>
+
+          {!isOpen && paymentReady && (
+            <CheckCircleSolid className="text-[#8b663e]" />
+          )}
+        </div>
+
+        {!isOpen && paymentReady && (
+          <button
+            onClick={handleEdit}
+            className="text-xs font-semibold text-[#8b663e] underline underline-offset-4 transition-colors hover:text-[#292722]"
+            data-testid="edit-payment-button"
+          >
+            Edit
+          </button>
         )}
       </div>
+
       <div>
         <div className={isOpen ? "block" : "hidden"}>
-          {!paidByGiftcard && availablePaymentMethods?.length && (
-            <>
+          {!paidByGiftcard && availablePaymentMethods?.length > 0 && (
+            <div className="border border-[#e9e3d9] bg-white p-4 sm:p-6">
+              <p className="mb-5 text-sm leading-6 text-[#77736b]">
+                Choose your preferred payment method to complete your order.
+              </p>
+
               <RadioGroup
                 value={selectedPaymentMethod}
                 onChange={(value: string) => setPaymentMethod(value)}
+                className="space-y-3"
               >
                 {availablePaymentMethods.map((paymentMethod) => (
-                  <div key={paymentMethod.id}>
+                  <div
+                    key={paymentMethod.id}
+                    className="border-b border-[#eee9e1] pb-3 last:border-0 last:pb-0"
+                  >
                     {isStripeLike(paymentMethod.id) ? (
                       <StripePaymentContainer
                         paymentProviderId={paymentMethod.id}
@@ -164,18 +194,15 @@ const Payment = ({
                   </div>
                 ))}
               </RadioGroup>
-            </>
+            </div>
           )}
 
           {paidByGiftcard && (
-            <div className="flex flex-col w-1/3">
-              <Text className="txt-medium-plus text-ui-fg-base mb-1">
+            <div className="border border-[#e9e3d9] bg-[#f7f5f0] p-5">
+              <span className="mb-2 block text-[10px] font-semibold uppercase tracking-[0.16em] text-[#8b663e]">
                 Payment method
-              </Text>
-              <Text
-                className="txt-medium text-ui-fg-subtle"
-                data-testid="payment-method-summary"
-              >
+              </span>
+              <Text className="text-sm font-medium text-[#292722]">
                 Gift card
               </Text>
             </div>
@@ -188,7 +215,7 @@ const Payment = ({
 
           <Button
             size="large"
-            className="mt-6"
+            className="mt-6 w-full !bg-[#292722] !text-white transition-colors hover:!bg-[#8b663e]"
             onClick={handleSubmit}
             isLoading={isLoading}
             disabled={
@@ -201,47 +228,58 @@ const Payment = ({
               ? "Enter payment details"
               : "Continue to review"}
           </Button>
+
+          <p className="mt-4 text-center text-[10px] leading-5 tracking-wide text-[#77736b]">
+            Your payment information is handled securely by the selected payment provider.
+          </p>
         </div>
 
         <div className={isOpen ? "hidden" : "block"}>
           {cart && paymentReady && activeSession ? (
-            <div className="flex items-start gap-x-1 w-full">
-              <div className="flex flex-col w-1/3">
-                <Text className="txt-medium-plus text-ui-fg-base mb-1">
+            <div className="grid grid-cols-1 gap-5 border border-[#e9e3d9] bg-white p-5 sm:grid-cols-2 sm:p-6">
+              <div>
+                <span className="mb-2 block text-[10px] font-semibold uppercase tracking-[0.16em] text-[#8b663e]">
                   Payment method
-                </Text>
+                </span>
+
                 <Text
-                  className="txt-medium text-ui-fg-subtle"
+                  className="text-sm font-medium text-[#292722]"
                   data-testid="payment-method-summary"
                 >
                   {getPaymentInfo(activeSession?.provider_id)?.title ||
                     activeSession?.provider_id}
                 </Text>
               </div>
-              <div className="flex flex-col w-1/3">
-                <Text className="txt-medium-plus text-ui-fg-base mb-1">
+
+              <div>
+                <span className="mb-2 block text-[10px] font-semibold uppercase tracking-[0.16em] text-[#8b663e]">
                   Payment details
-                </Text>
+                </span>
+
                 <div
-                  className="flex gap-2 txt-medium text-ui-fg-subtle items-center"
+                  className="flex items-center gap-3 text-sm text-[#77736b]"
                   data-testid="payment-details-summary"
                 >
-                  <Container className="flex items-center h-7 w-fit p-2 bg-ui-button-neutral-hover">
+                  <Container className="flex h-9 w-9 items-center justify-center border border-[#e9e3d9] bg-[#f7f5f0] p-2 text-[#8b663e]">
                     {getPaymentInfo(selectedPaymentMethod)?.icon || (
                       <CreditCard />
                     )}
                   </Container>
-                  <Text>Another step will appear</Text>
+
+                  <Text className="text-xs text-[#77736b]">
+                    Another step will appear
+                  </Text>
                 </div>
               </div>
             </div>
           ) : paidByGiftcard ? (
-            <div className="flex flex-col w-1/3">
-              <Text className="txt-medium-plus text-ui-fg-base mb-1">
+            <div className="border border-[#e9e3d9] bg-[#f7f5f0] p-5">
+              <span className="mb-2 block text-[10px] font-semibold uppercase tracking-[0.16em] text-[#8b663e]">
                 Payment method
-              </Text>
+              </span>
+
               <Text
-                className="txt-medium text-ui-fg-subtle"
+                className="text-sm font-medium text-[#292722]"
                 data-testid="payment-method-summary"
               >
                 Gift card
@@ -250,8 +288,9 @@ const Payment = ({
           ) : null}
         </div>
       </div>
+
       <Divider className="mt-8" />
-    </div>
+    </section>
   )
 }
 
