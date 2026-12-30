@@ -1,72 +1,161 @@
+
 import { convertToLocale } from "@lib/util/money"
 import { HttpTypes } from "@medusajs/types"
-import { Heading, Text } from "@modules/common/components/ui"
-
-import Divider from "@modules/common/components/divider"
 
 type ShippingDetailsProps = {
   order: HttpTypes.StoreOrder
 }
 
 const ShippingDetails = ({ order }: ShippingDetailsProps) => {
+  const address = order.shipping_address
+  const shippingMethod = order.shipping_methods?.[0] as
+    | { name?: string }
+    | undefined
+
   return (
-    <div>
-      <Heading level="h2" className="flex flex-row text-3xl-regular my-6">
-        Delivery
-      </Heading>
-      <div className="flex items-start gap-x-8">
+    <section className="border border-[#e8e2d8] bg-white p-5 small:p-7">
+      <div className="mb-6 border-b border-[#eee9e1] pb-5">
+        <p className="mb-2 text-xs font-medium uppercase tracking-[0.18em] text-[#9a7951]">
+          Delivery information
+        </p>
+
+        <h2 className="text-xl font-semibold text-[#252525]">
+          Shipping Details
+        </h2>
+
+        <p className="mt-2 text-sm text-[#77716b]">
+          Your delivery address and shipping information.
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 gap-6 small:grid-cols-3">
         <div
-          className="flex flex-col w-1/3"
+          className="flex flex-col gap-3"
           data-testid="shipping-address-summary"
         >
-          <Text className="txt-medium-plus text-ui-fg-base mb-1">
-            Shipping Address
-          </Text>
-          <Text className="txt-medium text-ui-fg-subtle">
-            {order.shipping_address?.first_name}{" "}
-            {order.shipping_address?.last_name}
-          </Text>
-          <Text className="txt-medium text-ui-fg-subtle">
-            {order.shipping_address?.address_1}{" "}
-            {order.shipping_address?.address_2}
-          </Text>
-          <Text className="txt-medium text-ui-fg-subtle">
-            {order.shipping_address?.postal_code},{" "}
-            {order.shipping_address?.city}
-          </Text>
-          <Text className="txt-medium text-ui-fg-subtle">
-            {order.shipping_address?.country_code?.toUpperCase()}
-          </Text>
+          <div className="flex items-center gap-2">
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#f5f3ef] text-[#9a7951]">
+              <svg
+                width="17"
+                height="17"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
+                <circle cx="12" cy="10" r="2.5" />
+              </svg>
+            </span>
+
+            <h3 className="text-sm font-semibold text-[#252525]">
+              Shipping Address
+            </h3>
+          </div>
+
+          <div className="text-sm leading-6 text-[#77716b]">
+            <p className="font-medium text-[#302e2b]">
+              {address?.first_name} {address?.last_name}
+            </p>
+
+            {address?.company && <p>{address.company}</p>}
+            {address?.address_1 && <p>{address.address_1}</p>}
+            {address?.address_2 && <p>{address.address_2}</p>}
+
+            <p>
+              {[address?.postal_code, address?.city]
+                .filter(Boolean)
+                .join(", ")}
+            </p>
+
+            {address?.province && <p>{address.province}</p>}
+
+            {address?.country_code && (
+              <p>{address.country_code.toUpperCase()}</p>
+            )}
+          </div>
         </div>
 
         <div
-          className="flex flex-col w-1/3 "
+          className="flex flex-col gap-3 border-t border-[#eee9e1] pt-5 small:border-l small:border-t-0 small:pl-5 small:pt-0"
           data-testid="shipping-contact-summary"
         >
-          <Text className="txt-medium-plus text-ui-fg-base mb-1">Contact</Text>
-          <Text className="txt-medium text-ui-fg-subtle">
-            {order.shipping_address?.phone}
-          </Text>
-          <Text className="txt-medium text-ui-fg-subtle">{order.email}</Text>
+          <div className="flex items-center gap-2">
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#f5f3ef] text-[#9a7951]">
+              <svg
+                width="17"
+                height="17"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="8" r="4" />
+                <path d="M5 21a7 7 0 0 1 14 0" />
+              </svg>
+            </span>
+
+            <h3 className="text-sm font-semibold text-[#252525]">
+              Contact
+            </h3>
+          </div>
+
+          <div className="text-sm leading-6 text-[#77716b]">
+            {address?.phone && <p>{address.phone}</p>}
+            <p className="break-all">{order.email}</p>
+          </div>
         </div>
 
         <div
-          className="flex flex-col w-1/3"
+          className="flex flex-col gap-3 border-t border-[#eee9e1] pt-5 small:border-l small:border-t-0 small:pl-5 small:pt-0"
           data-testid="shipping-method-summary"
         >
-          <Text className="txt-medium-plus text-ui-fg-base mb-1">Method</Text>
-          <Text className="txt-medium text-ui-fg-subtle">
-            {(order.shipping_methods?.[0] as { name?: string })?.name} (
-            {convertToLocale({
-              amount: order.shipping_methods?.[0]?.total ?? 0,
-              currency_code: order.currency_code,
-            })}
-            )
-          </Text>
+          <div className="flex items-center gap-2">
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#f5f3ef] text-[#9a7951]">
+              <svg
+                width="17"
+                height="17"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M3 7h11v11H3z" />
+                <path d="M14 11h4l3 3v4h-7z" />
+                <circle cx="7.5" cy="18.5" r="1.5" />
+                <circle cx="17.5" cy="18.5" r="1.5" />
+              </svg>
+            </span>
+
+            <h3 className="text-sm font-semibold text-[#252525]">
+              Delivery Method
+            </h3>
+          </div>
+
+          <div className="text-sm leading-6 text-[#77716b]">
+            <p className="font-medium text-[#302e2b]">
+              {shippingMethod?.name || "Standard delivery"}
+            </p>
+
+            <p>
+              {convertToLocale({
+                amount: order.shipping_methods?.[0]?.total ?? 0,
+                currency_code: order.currency_code,
+              })}
+            </p>
+          </div>
         </div>
       </div>
-      <Divider className="mt-8" />
-    </div>
+    </section>
   )
 }
 
